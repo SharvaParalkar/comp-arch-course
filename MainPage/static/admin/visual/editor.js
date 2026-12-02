@@ -11,6 +11,9 @@
 
   var CHANNEL = "cms-visual";
   var R = window.VCMSRenderer;
+  var designControls = window.CALDesignControls;
+  var designSelection = new WeakMap();
+  var boundDesignSections = new WeakSet();
   var $ = function (selector) {
     return document.querySelector(selector);
   };
@@ -253,7 +256,7 @@
   }
 
   function init(payload) {
-    if (state.ready) return;
+    if (state.payload) return;
     state.payload = payload;
     state.entry = payload.entry && typeof payload.entry === "object" ? payload.entry : {};
     state.page = payload.page && typeof payload.page === "object" ? payload.page : {};
@@ -524,6 +527,21 @@
     }
 
     doc.body.className = assets.bodyClass || "body";
+    var designCss = doc.createElement("link");
+    designCss.rel = "stylesheet";
+    designCss.href = "/css/design.css";
+    doc.head.appendChild(designCss);
+    designControls.bindCanvas(doc, function (root, index) {
+      var comp = sectionComponents().find(function (candidate) { return candidate.getEl() === root; });
+      if (!comp) return null;
+      designSelection.set(comp, index);
+      selectSection(comp, false);
+      return {
+        section: comp.get("cmsSection"),
+        device: editor.getDevice() || "desktop",
+        commit: function (section, selected) { commitDesign(comp, section, selected); },
+      };
+    });
     if (assets.inlineStyles) {
       var style = doc.createElement("style");
       style.textContent = assets.inlineStyles;
@@ -1028,6 +1046,33 @@
       el.removeAttribute("data-cms-token");
     }
     lockChildren(component);
+    if (section.type === "design" && !boundDesignSections.has(component)) {
+      boundDesignSections.add(component);
+      component.on("change:cmsSection", function () {
+        var root = component.getEl();
+        if (!root || !root.isConnected) return;
+        var layout = component.get("cmsSection");
+        var template = root.ownerDocument.createElement("template");
+        template.innerHTML = window.CALDesign.render(layout, true);
+        var preview = template.content.firstElementChild;
+        state.editor.UndoManager.skip(function () {
+          component.addAttributes({ style: preview.getAttribute("style") });
+          component.components(preview.innerHTML);
+          lockChildren(component);
+        });
+        // The view can retain previously parsed inline CSS when attributes change.
+        root.setAttribute("style", preview.getAttribute("style"));
+        if (state.selected === component) renderSectionInspector(layout, component);
+      });
+    }
+  }
+
+  function commitDesign(component, section, selected) {
+    if (!component.getEl()?.isConnected) return;
+    designSelection.set(component, selected);
+    component.set("cmsSection", section);
+    markDirty();
+    updateUndoButtons();
   }
 
   function lockChildren(component) {
@@ -1656,6 +1701,9 @@
     });
 
     html += sectionDesignFields(section);
+    if (state.mode === "page" && window.CALDesign.convert(section)) {
+      html += '<button type="button" class="ve-button ve-button--small" data-action="convert-design">Convert to Design section</button>';
+    }
 
     html +=
       '<div class="ve-inspector-actions">' +
@@ -1667,6 +1715,19 @@
       pageCardHtml();
 
     host.innerHTML = html;
+    if (section.type === "design") {
+      var index = designSelection.get(component) ?? 0;
+      var root = component.getEl();
+      if (root) root.querySelectorAll("[data-design-item]").forEach(function (el) {
+        el.classList.toggle("is-selected", Number(el.dataset.designItem) === index);
+      });
+      designControls.panel(host, section, index, state.editor.getDevice() || "desktop",
+        function (updated, selected) { commitDesign(component, updated, selected); },
+        function (selected) {
+          designSelection.set(component, selected);
+          renderSectionInspector(section, component);
+        });
+    }
   }
 
   function availableTabs() {
@@ -2016,7 +2077,7 @@
     var number = Number(value) || 100;
     return (
       '<div class="ve-field"><div class="ve-field__label"><label for="vsr-' + path + '">' + escapeHtml(label) + "</label><span data-section-range-value>" + number + "%</span></div>" +
-      '<input id="vsr-' + path + '" type="range" min="20" max="100" step="5" value="' + number + '" data-section-design data-section-path="' + path + '" style="width:100%"></div>'
+      '<input id="vsr-' + path + '" type="range" min="10" max="100" step="1" value="' + number + '" data-section-design data-section-path="' + path + '" style="width:100%"></div>'
     );
   }
 
@@ -2081,7 +2142,7 @@
     var number = Number(value) || 100;
     return (
       '<div class="ve-field"><div class="ve-field__label"><label for="vpr-' + path + '">' + escapeHtml(label) + "</label><span>" + number + "%</span></div>" +
-      '<input id="vpr-' + path + '" type="range" min="20" max="100" step="5" value="' + number + '" data-page-design data-page-path="' + path + '" style="width:100%"></div>'
+      '<input id="vpr-' + path + '" type="range" min="10" max="100" step="1" value="' + number + '" data-page-design data-page-path="' + path + '" style="width:100%"></div>'
     );
   }
 
@@ -2827,6 +2888,10 @@
     else if (action === "move-down") moveSection(comp, 1);
     else if (action === "duplicate") duplicateSection(comp);
     else if (action === "delete") removeSection(comp);
+    else if (action === "convert-design" && comp) {
+      var layout = window.CALDesign.convert(serializeSectionComponent(comp));
+      if (layout) replaceSection(comp, layout, { select: true, rerenderInspector: true });
+    }
     else if (action === "choose-media") {
       var kind = button.getAttribute("data-kind") || "image";
       window.VCMSMedia.open({
@@ -2965,6 +3030,7 @@
   function setDevice(id) {
     if (!state.editor) return;
     state.editor.setDevice(id);
+    if (state.selected?.get("cmsSection")?.type === "design") renderRightPanel();
     document.querySelectorAll("[data-device]").forEach(function (button) {
       button.classList.toggle("is-active", button.getAttribute("data-device") === id);
     });
@@ -3053,6 +3119,7 @@
       "<li><strong>Click any text on the page</strong> to edit it in place. Use the toolbar that appears for bold, italic, and links.</li>" +
       "<li><strong>Click a section</strong> to change its image, layout, or settings in the right-hand panel.</li>" +
       "<li><strong>Drag a section</strong> to reorder it. Use the <em>Add</em> tab to insert a new section.</li>" +
+      "<li>In a <strong>Design section</strong>, drag elements to move them, resize with the corner handle, and double-click to edit text or replace media.</li>" +
       "<li><strong>Click Apply changes</strong> when you are done. This stages your edits in the CMS.</li>" +
       "<li><strong>Click Publish</strong> in the CMS to put the changes on the live site. Nothing goes live before that.</li>" +
       "</ol>" +

@@ -1,0 +1,97 @@
+/* Layout coordinates are percentages horizontally and CSS pixels vertically. */
+.design-section {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+}
+.design-object {
+  position: absolute;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  line-height: 1.24;
+}
+.design-object h2, .design-object p {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: pre-wrap;
+}
+.design-object img, .design-object video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: var(--design-fit);
+  border-radius: inherit;
+}
+.design-object--button > :is(a, span) {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--design-button);
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+.design-section { min-height: var(--design-desktop-height); }
+.design-object {
+  left: var(--design-desktop-x);
+  top: var(--design-desktop-y);
+  width: var(--design-desktop-width);
+  height: var(--design-desktop-height);
+  font-size: var(--design-desktop-font);
+  border-radius: var(--design-desktop-radius);
+  z-index: var(--design-desktop-layer);
+}
+
+@media (max-width: 991px) {
+  .design-section { min-height: var(--design-tablet-height); }
+  .design-object {
+    left: var(--design-tablet-x);
+    top: var(--design-tablet-y);
+    width: var(--design-tablet-width);
+    height: var(--design-tablet-height);
+    font-size: var(--design-tablet-font);
+    border-radius: var(--design-tablet-radius);
+    z-index: var(--design-tablet-layer);
+  }
+}
+
+@media (max-width: 575px) {
+  .design-section { min-height: var(--design-mobile-height); }
+  .design-object {
+    left: var(--design-mobile-x);
+    top: var(--design-mobile-y);
+    width: var(--design-mobile-width);
+    height: var(--design-mobile-height);
+    font-size: var(--design-mobile-font);
+    border-radius: var(--design-mobile-radius);
+    z-index: var(--design-mobile-layer);
+  }
+}
+
+.design-section--editor .design-object { outline: 1px dashed #6178aa; cursor: move; touch-action: none; }
+.design-section--editor .design-object.is-selected { outline: 2px solid #2869eb; }
+.design-section--editor .design-object > :not(button) { pointer-events: none; }
+.design-move, .design-resize { position: absolute; display: none; border: 1px solid white; background: #2869eb; color: white; padding: 0; touch-action: none; }
+.design-object.is-selected > button { display: block; }
+.design-move { inset: 0 auto auto 0; padding: 2px 7px; font: 12px system-ui; cursor: move; }
+.design-resize { right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+.design-placeholder { display: grid; place-items: center; height: 100%; background: #eaf0ff; color: #19325e; font: 14px system-ui; }
+.design-section-empty { position: absolute; inset: 0; pointer-events: none; }
+.design-section--editor .design-object > .design-inline-edit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  background: white;
+  color: #171717;
+  border: 2px solid #2869eb;
+  box-sizing: border-box;
+  pointer-events: auto;
+  resize: none;
+  z-index: 1;
+  font: inherit;
+}

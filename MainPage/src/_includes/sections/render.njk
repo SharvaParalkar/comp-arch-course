@@ -5,7 +5,9 @@
   {% set _sections = _sections | detailCopy %}
 {% endif %}
 {% for section in _sections %}
-  {% if section.type == 'home_masthead' %}
+  {% if section.type == 'design' %}
+  {{ section | renderDesignSection | safe }}
+  {% elif section.type == 'home_masthead' %}
   <header class="section home-masthead"{% if section.video_lq_url or section.video_lq_mp4_url or section.video_hq_url or section.video_ultra_url %} data-home-hero-video{% endif %}>
     {% if section.video_lq_url or section.video_lq_mp4_url or section.video_hq_url or section.video_ultra_url %}
     <div class="home-masthead__media" aria-hidden="true">

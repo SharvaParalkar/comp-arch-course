@@ -62,6 +62,8 @@
   function renderSection(section, getAssetFn) {
     if (!section || !section.type) return null;
     switch (section.type) {
+      case "design":
+        return h("div", { dangerouslySetInnerHTML: { __html: window.CALDesign.render(section) } });
       case "home_masthead":
         return h("section", { className: "section home-masthead", style: { background: "#000", color: "#fff", padding: "4rem 0" } },
           h("h1", { className: "display-h home-masthead__title", style: { fontSize: "3rem", textTransform: "uppercase" } },
@@ -274,6 +276,7 @@
   });
 
   CMS.registerPreviewStyle("preview.css");
+  CMS.registerPreviewStyle("/css/design.css");
   CMS.registerPreviewTemplate("pages", PagePreview);
   CMS.registerPreviewTemplate("projects", ProjectPreview);
   CMS.registerPreviewTemplate("publications", PublicationPreview);

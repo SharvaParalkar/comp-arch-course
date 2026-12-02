@@ -356,6 +356,7 @@
     if (!section || !section.type) return "";
     var type = section.type;
 
+    if (type === "design") return global.CALDesign.render(section, true);
     if (type === "home_masthead") return renderHomeMasthead(section, ctx);
 
     if (type === "headline") {
@@ -869,6 +870,8 @@
   function defaults(type) {
     var base = { type: type };
     switch (type) {
+      case "design":
+        return Object.assign(base, { elements: [], heights: { desktop: 420 } });
       case "home_masthead":
         return Object.assign(base, {
           title_line_1: "Cellular",
@@ -917,6 +920,13 @@
   }
 
   var BLOCKS = [
+    {
+      type: "design",
+      label: "Design section",
+      category: "Layout",
+      description: "Place and resize individual elements.",
+      icon: "▧",
+    },
     {
       type: "headline",
       label: "Headline",

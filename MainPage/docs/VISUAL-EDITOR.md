@@ -19,6 +19,23 @@ The editor opens in a full-screen window. Click **How to edit** inside it for th
 
 ## What you can edit
 
+### Design sections
+
+Choose **Add → Design section** on a page or detail entry. Select the section and
+add elements in the Section panel. Drag an element to move it, or use its lower
+right handle to resize it. Hold Shift for finer movement. Double-click text to
+edit it, or double-click an image or video to pick an existing asset.
+Use the arrow keys to nudge a focused element.
+
+Select an element on the canvas or in the element list to set its position,
+size, text style, corners, and stacking order. Horizontal dimensions use a
+percentage of the section width. Vertical dimensions use pixels. Switch the
+preview device to edit its layout. Tablet and phone inherit desktop properties
+until you override them. Use **Reset to desktop layout** to clear those
+overrides. On standalone pages, select an existing headline, image, or video
+section and click **Convert to Design section** to bring its content into this
+layout. Other section types and listing cards use their own controls.
+
 ### Pages
 
 **Page tab (right side)**

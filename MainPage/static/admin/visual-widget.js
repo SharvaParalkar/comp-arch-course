@@ -20,6 +20,7 @@
 
   var CHANNEL = "cms-visual";
   var LABELS = {
+    design: "Design section",
     home_masthead: "Home hero",
     headline: "Headline",
     two_column: "Two columns",
@@ -265,6 +266,7 @@
     },
 
     onMessage: function (event) {
+      if (event.origin !== window.location.origin) return;
       var data = event.data;
       if (!data || data.channel !== CHANNEL) return;
       var frame = this.frame;

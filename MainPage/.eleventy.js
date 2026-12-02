@@ -105,6 +105,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "static/uploads": "uploads" });
 
   eleventyConfig.addGlobalData("site", loadSiteSettings);
+  eleventyConfig.addFilter("renderDesignSection", require("./static/admin/visual/design.js").render);
 
   eleventyConfig.addCollection("pages", () =>
     readYamlFiles(path.join(CONTENT_DIR, "pages"))
