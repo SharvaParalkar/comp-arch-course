@@ -19,7 +19,6 @@
           <strong id="ve-page-title">Page</strong>
           <span id="ve-page-url">/</span>
         </div>
-        <span class="ve-badge">Visual editor</span>
         <div class="ve-mode-switch" id="ve-mode-switch" hidden>
           <button type="button" class="ve-mode-button is-active" data-mode="detail">Detail page</button>
           <button type="button" class="ve-mode-button" data-mode="card">Listing card</button>
@@ -60,11 +59,9 @@
           <button type="button" class="ve-tab" data-left-tab="layers" role="tab">On this page</button>
         </div>
         <div class="ve-left-pane is-active" data-left-pane="add">
-          <p class="ve-panel-note">Click a section to add it, or drag it onto the page.</p>
           <div id="ve-blocks" class="ve-blocks"></div>
         </div>
         <div class="ve-left-pane" data-left-pane="layers">
-          <p class="ve-panel-note">Reorder with the arrows, or drag sections on the page.</p>
           <div id="ve-outline" class="ve-outline"></div>
         </div>
       </aside>
@@ -73,17 +70,14 @@
         <div class="ve-canvas-shell">
           <div id="gjs" class="ve-canvas"></div>
           <div class="ve-empty-state" id="ve-empty" hidden>
-            <div class="ve-empty-state__mark" aria-hidden="true">＋</div>
-            <h2>This page is empty</h2>
-            <p>Add a section from the left panel to start building the page.</p>
+            <h2>No sections yet</h2>
           </div>
         </div>
         <footer class="ve-statusbar">
           <span class="ve-status">
             <span class="ve-status__dot" id="ve-dirty-dot" aria-hidden="true"></span>
-            <span id="ve-status-text">All changes saved to the CMS form</span>
+            <span id="ve-status-text">No pending changes</span>
           </span>
-          <span class="ve-statusbar__hint">Apply stages your changes in the CMS. Click <strong>Publish</strong> in the CMS to put them on the live site.</span>
         </footer>
       </section>
 
@@ -102,9 +96,7 @@
     <div class="ve-lock__card">
       <span class="ve-brand">CALAB</span>
       <h1>Open the visual editor from the Content Manager</h1>
-      <p>This editor can only be opened from <strong>Content Manager → Pages</strong>, after signing in with GitHub. That keeps editing locked to people with repository access.</p>
       <a class="ve-button ve-button--primary" href="/admin/">Go to Content Manager</a>
-      <p class="ve-lock__fine">If you are already in the Content Manager, close this tab and open the page again.</p>
     </div>
   </div>
 
@@ -121,6 +113,7 @@
   <script src="renderer.js"></script>
   <script src="media.js"></script>
   <script src="design-controls.js"></script>
+  <script src="media-resize.js"></script>
   <script src="editor.js"></script>
 </body>
 </html>

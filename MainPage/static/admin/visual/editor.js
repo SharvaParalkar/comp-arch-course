@@ -46,7 +46,6 @@
     pending: new Map(),
     outlineTimer: null,
     toastTimer: null,
-    helpSeen: false,
     assets: null,
   };
 
@@ -136,12 +135,12 @@
   function markDirty() {
     if (state.booting) return;
     state.dirty = true;
-    setStatus("Unsaved changes: click Apply changes", true);
+    setStatus("Unsaved changes", true);
   }
 
   function clearDirty(message) {
     state.dirty = false;
-    setStatus(message || "All changes saved to the CMS form", false);
+    setStatus(message || "No pending changes", false);
   }
 
   /* -------------------------------------------------------------- messaging */
@@ -231,6 +230,7 @@
       page_image_alt: String(pick("page_image_alt", "") || ""),
       page_image_position: pick("page_image_position", "right") === "left" ? "left" : "right",
       page_image_width: Number(pick("page_image_width", 100)) || 100,
+      page_image_height: Number(pick("page_image_height", 0)) || 0,
       page_image_align: ["left", "center", "right"].indexOf(pick("page_image_align", "center")) >= 0 ? pick("page_image_align", "center") : "center",
       page_image_radius: pick("page_image_radius", ""),
       body_class: String(pick("body_class", "body") || "body"),
@@ -268,7 +268,6 @@
     state.pageData = normalizeVisualData(payload.pageData, state.entry, state.context);
     state.initialSections = normalizeSections(payload.sections);
     state.savedSections = clone(state.initialSections);
-    state.helpSeen = localStorage.getItem("calab-visual-help-seen-v1") === "1";
     $("#ve-lock").hidden = true;
 
     var pageTitle = state.page.title || state.entry.title || "Untitled page";
@@ -542,6 +541,7 @@
         commit: function (section, selected) { commitDesign(comp, section, selected); },
       };
     });
+    window.CALMediaResize.bind(doc, resolveMediaResize);
     if (assets.inlineStyles) {
       var style = doc.createElement("style");
       style.textContent = assets.inlineStyles;
@@ -662,12 +662,9 @@
     updateOutline();
     updateEmptyState();
     renderRightPanel();
-    clearDirty("All changes saved to the CMS form");
+    clearDirty("No pending changes");
     setDevice("desktop");
 
-    if (!state.helpSeen) {
-      setTimeout(openHelp, 600);
-    }
   }
 
   function setupModeContent() {
@@ -1865,10 +1862,12 @@
     if (!state.editor) return;
     try {
       var doc = state.editor.Canvas.getDocument();
-      var media = doc && doc.querySelector(".image-text__media");
+      var image = doc && doc.querySelector("[data-cms-page-media]");
+      var media = image && image.closest(".image-text__media");
       if (!media) return;
       var style = R.frameStyle({
         image_width: state.pageData.page_image_width,
+        image_height: state.pageData.page_image_height,
         image_align: state.pageData.page_image_align,
         image_radius: state.pageData.page_image_radius,
       });
@@ -1877,6 +1876,54 @@
     } catch (error) {
       /* ignore */
     }
+  }
+
+  function resolveMediaResize(media) {
+    if (media.hasAttribute("data-cms-card-media")) {
+      var key = state.context === "publication" ? "image_scale" : "card_image_scale";
+      return {
+        media: media,
+        frame: media,
+        clip: media.parentElement,
+        zoom: function () { return Number(state.pageData[key]) || 100; },
+        apply: function (value) { updateCardField(key, value, true); },
+      };
+    }
+
+    var frame = media.closest(".page-media, .image-text__media, .image-gallery__item, .fit-gallery__item");
+    if (!frame) return null;
+    if (media.hasAttribute("data-cms-page-media")) {
+      return {
+        media: media,
+        frame: frame,
+        apply: function (size) {
+          state.pageData.page_image_width = size.image_width;
+          state.pageData.page_image_height = size.image_height;
+          applyPageImageDesign();
+          markDirty();
+        },
+      };
+    }
+
+    var root = frame.closest("[data-cms-section-type]");
+    var component = root && sectionComponents().find(function (candidate) { return candidate.getEl() === root; });
+    if (!component) return null;
+    var path = frame.getAttribute("data-cms-media-frame") || media.getAttribute("data-cms-media") || "";
+    var item = path.match(/^images\.(\d+)\.image$/);
+    return {
+      media: media,
+      frame: frame,
+      apply: function (size) {
+        var section = serializeSectionComponent(component);
+        var target = item ? section.images?.[Number(item[1])] : section;
+        if (!target) return;
+        Object.assign(target, size);
+        component.set("cmsSection", section);
+        frame.setAttribute("style", R.frameStyle(target, section));
+        markDirty();
+        updateUndoButtons();
+      },
+    };
   }
 
   function updatePageField(path, value, structural) {
@@ -1932,9 +1979,7 @@
         '<div class="ve-field"><div class="ve-field__label"><label for="' + id + '">' + escapeHtml(label) + "</label></div>" +
         '<textarea id="' + id + '" class="ve-textarea" rows="5" data-detail-input data-detail-path="' + escapeHtml(path) + '" data-detail-rich="1">' +
         escapeHtml(value || "") +
-        "</textarea>" +
-        '<div class="ve-rich-actions"><button type="button" class="ve-link-button" data-detail-action="focus-content">Click the text on the page to edit it visually</button></div>' +
-        '<p class="ve-field__help">Formatted HTML or Markdown. Click the text on the page for the easier editor.</p></div>'
+        "</textarea></div>"
       );
     }
     return (
@@ -2027,7 +2072,6 @@
         '<div class="ve-field"><div class="ve-field__label"><label for="vc-article">Article URL</label></div><input id="vc-article" class="ve-input" type="text" value="' + escapeHtml(page.article_url || "") + '" data-card-input data-card-path="article_url"></div>';
       html +=
         '<div class="ve-field"><div class="ve-field__label"><label for="vc-bibtex">BibTeX</label></div><textarea id="vc-bibtex" class="ve-textarea" rows="5" data-card-input data-card-path="bibtex">' + escapeHtml(page.bibtex || "") + "</textarea></div>";
-      html += designRange("Image size", "image_scale", page.image_scale);
       html += designPosition("Image crop focus", "image_position", page.image_position);
     } else {
       html =
@@ -2043,7 +2087,6 @@
         html +=
           '<div class="ve-field"><div class="ve-field__label"><label for="vc-instructors">Instructors</label></div><input id="vc-instructors" class="ve-input" type="text" value="' + escapeHtml(page.instructors || "") + '" data-card-input data-card-path="instructors"></div>';
       }
-      html += designRange("Card image size", "card_image_scale", page.card_image_scale);
       html += designPosition("Card image crop focus", "card_image_position", page.card_image_position);
     }
     html += pageCardHtml();
@@ -2052,14 +2095,8 @@
 
   function sectionDesignFields(section) {
     if (["image", "image_text", "image_gallery"].indexOf(section.type) < 0) return "";
-    var isGallery = section.type === "image_gallery";
-    var label = isGallery ? "Gallery image size" : "Image size";
     return (
-      '<div class="ve-field" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--ve-line)"><div class="ve-field__label"><strong>Image design</strong></div>' +
-      '<p class="ve-field__help">' +
-      (isGallery ? "Applies to gallery images that do not have their own size." : "Control how large this image appears in its section.") +
-      "</p></div>" +
-      sectionDesignRange(label, "image_width", section.image_width) +
+      '<div class="ve-field" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--ve-line)"><div class="ve-field__label"><strong>Image design</strong></div></div>' +
       sectionDesignSelect("Image alignment", "image_align", section.image_align, [
         ["left", "Left"],
         ["center", "Center"],
@@ -2070,14 +2107,6 @@
         ["soft", "Slightly rounded"],
         ["rounded", "Rounded"],
       ])
-    );
-  }
-
-  function sectionDesignRange(label, path, value) {
-    var number = Number(value) || 100;
-    return (
-      '<div class="ve-field"><div class="ve-field__label"><label for="vsr-' + path + '">' + escapeHtml(label) + "</label><span data-section-range-value>" + number + "%</span></div>" +
-      '<input id="vsr-' + path + '" type="range" min="10" max="100" step="1" value="' + number + '" data-section-design data-section-path="' + path + '" style="width:100%"></div>'
     );
   }
 
@@ -2133,17 +2162,7 @@
     setPath(section, path, input.value);
     state.selected.set("cmsSection", section);
     applySectionDesign(state.selected, section);
-    var label = input.parentNode && input.parentNode.querySelector("[data-section-range-value]");
-    if (label && path === "image_width") label.textContent = input.value + "%";
     markDirty();
-  }
-
-  function pageDesignRange(label, path, value) {
-    var number = Number(value) || 100;
-    return (
-      '<div class="ve-field"><div class="ve-field__label"><label for="vpr-' + path + '">' + escapeHtml(label) + "</label><span>" + number + "%</span></div>" +
-      '<input id="vpr-' + path + '" type="range" min="10" max="100" step="1" value="' + number + '" data-page-design data-page-path="' + path + '" style="width:100%"></div>'
-    );
   }
 
   function pageDesignSelect(label, path, value, options) {
@@ -2156,15 +2175,6 @@
         })
         .join("") +
       "</select></div>"
-    );
-  }
-
-  function designRange(label, path, value) {
-    var number = Number(value) || 100;
-    return (
-      '<div class="ve-field"><div class="ve-field__label"><label for="vr-' + path + '">' + escapeHtml(label) + "</label><span data-range-value>" + number + "%</span></div>" +
-      '<input id="vr-' + path + '" type="range" min="100" max="180" step="5" value="' + number + '" data-card-input data-card-path="' + path + '" data-card-live="scale" style="width:100%">' +
-      '<p class="ve-field__help">100% keeps the original framing. Larger values zoom into the image.</p></div>'
     );
   }
 
@@ -2205,9 +2215,7 @@
       '<div class="ve-field"><div class="ve-field__label"><label for="vp-content">Introduction text</label></div>' +
       '<textarea id="vp-content" class="ve-textarea" rows="5" data-page-input data-page-path="page_content" data-page-rich="1" data-page-structural="1">' +
       escapeHtml(page.page_content || "") +
-      "</textarea>" +
-      '<div class="ve-rich-actions"><button type="button" class="ve-link-button" data-page-action="focus-content">Click the text on the page to edit it visually</button></div>' +
-      '<p class="ve-field__help">This box contains formatted HTML (or Markdown on older pages). Click the text on the page for the easier editor.</p></div>';
+      "</textarea></div>";
 
     html +=
       '<div class="ve-field"><div class="ve-field__label"><label>Introduction image</label></div>' +
@@ -2240,7 +2248,6 @@
         (page.page_image_position === "left" ? " selected" : "") +
         ">Image on the left</option>" +
         "</select></div>" +
-        pageDesignRange("Image size", "page_image_width", page.page_image_width) +
         pageDesignSelect("Image alignment", "page_image_align", page.page_image_align, [
           ["left", "Left"],
           ["center", "Center"],
@@ -2334,12 +2341,7 @@
         escapeHtml(field.path) +
         '" data-rich="1" rows="5">' +
         escapeHtml(value || "") +
-        "</textarea>" +
-        '<div class="ve-rich-actions"><button type="button" class="ve-link-button" data-action="focus-canvas" data-path="' +
-        escapeHtml(field.path) +
-        '">Click the text on the page to edit it visually</button></div>' +
-        '<p class="ve-field__help">The box above contains formatted HTML. Edit it only if you are comfortable with tags; otherwise click the text on the page.</p>' +
-        "</div>"
+        "</textarea></div>"
       );
     }
 
@@ -2447,18 +2449,6 @@
             index +
             '.image">Choose image</button>' +
             '<details class="ve-gallery-design"><summary>Image design</summary>' +
-            '<label class="ve-field__help">Size <span data-gallery-range-value>' +
-            (Number(item && item.image_width) || 100) +
-            '%</span></label>' +
-            '<input type="range" min="20" max="100" step="5" value="' +
-            (Number(item && item.image_width) || 100) +
-            '" data-gallery-design data-gallery-frame="' +
-            index +
-            '" data-gallery-path="' +
-            escapeHtml(field.path) +
-            "." +
-            index +
-            '.image_width" style="width:100%">' +
             '<select class="ve-select" data-gallery-design data-gallery-frame="' +
             index +
             '" data-gallery-path="' +
@@ -2660,8 +2650,6 @@
         if (style) figure.setAttribute("style", style);
         else figure.removeAttribute("style");
       }
-      var label = input.parentNode && input.parentNode.querySelector("[data-gallery-range-value]");
-      if (label && /\.image_width$/.test(path)) label.textContent = input.value + "%";
     }
     markDirty();
   }
@@ -2782,14 +2770,6 @@
   }
 
   function onInspectorClick(event) {
-    var detailAction = event.target.closest("[data-detail-action]");
-    if (detailAction) {
-      if (detailAction.getAttribute("data-detail-action") === "focus-content") {
-        toast("Click the introduction text directly on the detail page to edit it.");
-      }
-      return;
-    }
-
     var cardAction = event.target.closest("[data-card-action]");
     if (cardAction) {
       var actionName = cardAction.getAttribute("data-card-action");
@@ -2871,8 +2851,6 @@
         ensurePageBasicsFirst();
         renderPageSettings();
         markDirty();
-      } else if (pageAction === "focus-content") {
-        toast("Click the introduction text directly on the page to edit it.");
       }
       return;
     }
@@ -2935,8 +2913,6 @@
       if (Array.isArray(section.images)) section.images.splice(index, 1);
       comp.set("cmsSection", section);
       replaceSection(comp, section, { select: true, rerenderInspector: true });
-    } else if (action === "focus-canvas") {
-      toast("Click the text directly on the page to edit it.");
     }
   }
 
@@ -3090,8 +3066,7 @@
     }
     var page = serializePage();
     post("apply", { sections: sections, page: page });
-    clearDirty("Applied to the CMS form. Click Publish to go live");
-    toast("Changes applied. Click Publish in the CMS to make them live.");
+    clearDirty("Changes applied");
     setTimeout(function () {
       post("close");
     }, 900);
@@ -3107,23 +3082,20 @@
 
   function openHelp() {
     if (document.querySelector(".ve-help-overlay")) return;
-    localStorage.setItem("calab-visual-help-seen-v1", "1");
-    state.helpSeen = true;
     var overlay = document.createElement("div");
     overlay.className = "ve-help-overlay";
     overlay.innerHTML =
       '<div class="ve-help-dialog" role="dialog" aria-modal="true" aria-label="How to edit">' +
-      '<header class="ve-help-header"><div><span class="ve-help-eyebrow">Visual editor</span><h2>How to edit this page</h2></div>' +
+      '<header class="ve-help-header"><div><h2>How to edit this page</h2></div>' +
       '<button type="button" class="ve-help-close" aria-label="Close">&times;</button></header>' +
       '<ol class="ve-help-steps">' +
       "<li><strong>Click any text on the page</strong> to edit it in place. Use the toolbar that appears for bold, italic, and links.</li>" +
       "<li><strong>Click a section</strong> to change its image, layout, or settings in the right-hand panel.</li>" +
       "<li><strong>Drag a section</strong> to reorder it. Use the <em>Add</em> tab to insert a new section.</li>" +
-      "<li>In a <strong>Design section</strong>, drag elements to move them, resize with the corner handle, and double-click to edit text or replace media.</li>" +
+      "<li>Select an image or element and drag an edge or corner to resize it.</li>" +
       "<li><strong>Click Apply changes</strong> when you are done. This stages your edits in the CMS.</li>" +
       "<li><strong>Click Publish</strong> in the CMS to put the changes on the live site. Nothing goes live before that.</li>" +
       "</ol>" +
-      '<div class="ve-help-note"><strong>Locked behind GitHub sign-in.</strong> The editor only opens from the Content Manager, and publishing uses your GitHub account.</div>' +
       '<footer class="ve-help-footer"><button type="button" class="ve-button ve-button--primary ve-help-start">Start editing</button></footer>' +
       "</div>";
     document.body.appendChild(overlay);

@@ -22,8 +22,8 @@ media_library:
 
 collections:
   - name: settings
-    label: "1 · Site Settings"
-    description: "Global navigation, footer, and default SEO. Edit these rarely."
+    label: "Site Settings"
+    description: "Navigation, footer, and default SEO."
     files:
       - label: Global Settings
         name: site
@@ -66,9 +66,9 @@ collections:
               - { label: OG Image, name: og_image, widget: image, required: false }
 
   - name: pages
-    label: "2 · Pages"
+    label: "Pages"
     label_singular: Page
-    description: "Home, Team, Projects listing, Publications, Teaching, and other pages. Use the visual editor to change the page body."
+    description: "Site pages."
     folder: MainPage/content/pages
     extension: yml
     format: yaml
@@ -79,6 +79,7 @@ collections:
     sortable_fields: ["title", "permalink"]
     preview_path: "{{fields.permalink}}"
     fields:
+      - { label: Editor, name: visual_page, widget: visual_page, required: false }
       - label: Page Title
         name: title
         widget: string
@@ -87,11 +88,6 @@ collections:
         name: permalink
         widget: string
         hint: "e.g. /about.html or /index.html. Keep the leading slash."
-      - label: Page Body (Visual Editor)
-        name: visual_page
-        widget: visual_page
-        required: false
-        hint: "Open the visual editor to change the page heading, introduction, image, automatic grids, and every content section. Click Apply, then Publish."
       - label: Home Page Hero Text
         name: home_hero_text
         widget: object
@@ -146,9 +142,9 @@ collections:
           - { label: OG Description, name: og_description, widget: text, required: false }
           - { label: OG Image, name: og_image, widget: image, required: false }
   - name: projects
-    label: "3 · Projects"
+    label: "Projects"
     label_singular: Project
-    description: "Each project has a detail page and a card on the Projects grid. Use the visual editor for both."
+    description: "Project pages and listing cards."
     folder: MainPage/content/projects
     extension: yml
     format: yaml
@@ -159,6 +155,7 @@ collections:
     sortable_fields: ["sort_order", "year", "title"]
     preview_path: "projects/{{slug}}.html"
     fields:
+      - { label: Editor, name: visual_page, widget: visual_page, required: false }
       - label: Title
         name: title
         widget: string
@@ -194,16 +191,11 @@ collections:
           - { label: OG Title, name: og_title, widget: string, required: false }
           - { label: OG Description, name: og_description, widget: text, required: false }
           - { label: OG Image, name: og_image, widget: image, required: false }
-      - label: Detail Page and Card (Visual Editor)
-        name: visual_page
-        widget: visual_page
-        required: false
-        hint: "Open the visual editor to change the detail page, the listing card, images, and design. Click Apply, then Publish."
 
   - name: publications
-    label: "4 · Publications"
+    label: "Publications"
     label_singular: Publication
-    description: "Each entry appears on the Publications page as a card with an image, authors, venue, and links."
+    description: "Publication cards."
     folder: MainPage/content/publications
     extension: yml
     format: yaml
@@ -214,6 +206,7 @@ collections:
     sortable_fields: ["sort_order", "year", "title"]
     preview_path: "publications.html"
     fields:
+      - { label: Editor, name: visual_page, widget: visual_page, required: false }
       - { label: Title, name: title, widget: string, hint: "The title shown on the publication card." }
       - { label: Year, name: year, widget: string, required: false }
       - label: Sort Order
@@ -222,16 +215,11 @@ collections:
         required: false
         value_type: int
         hint: "Lower numbers appear first on the Publications page."
-      - label: Publication Card (Visual Editor)
-        name: visual_page
-        widget: visual_page
-        required: false
-        hint: "Open the visual editor to change the image, authors, venue, links, and image design. Click Apply, then Publish."
 
   - name: teaching
-    label: "5 · Teaching"
+    label: "Teaching"
     label_singular: Teaching
-    description: "Courses, seminars, studios, and workshops. Each entry has a detail page and a card on the Teaching page."
+    description: "Courses, seminars, studios, and workshops."
     folder: MainPage/content/teaching
     extension: yml
     format: yaml
@@ -242,6 +230,7 @@ collections:
     sortable_fields: ["sort_order", "year", "title"]
     preview_path: "teaching/{{slug}}.html"
     fields:
+      - { label: Editor, name: visual_page, widget: visual_page, required: false }
       - label: Title
         name: title
         widget: string
@@ -270,8 +259,3 @@ collections:
         fields:
           - { label: Description, name: description, widget: text, required: false }
           - { label: OG Title, name: og_title, widget: string, required: false }
-      - label: Detail Page and Card (Visual Editor)
-        name: visual_page
-        widget: visual_page
-        required: false
-        hint: "Open the visual editor to change the detail page, the listing card, images, and design. Click Apply, then Publish."

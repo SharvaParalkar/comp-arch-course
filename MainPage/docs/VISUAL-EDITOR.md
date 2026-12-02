@@ -11,7 +11,7 @@ The site has a Wix-style visual editor powered by [GrapesJS](https://grapesjs.co
    - **4 · Publications**: each publication card.
    - **5 · Teaching**: each teaching detail page and its listing card.
 3. Open an entry.
-4. Click **Open visual editor** under the collection's visual editor field.
+4. Click **Open editor** at the top of the entry form.
 
 The editor opens in a full-screen window. Click **How to edit** inside it for the same quick instructions.
 
@@ -22,8 +22,8 @@ The editor opens in a full-screen window. Click **How to edit** inside it for th
 ### Design sections
 
 Choose **Add → Design section** on a page or detail entry. Select the section and
-add elements in the Section panel. Drag an element to move it, or use its lower
-right handle to resize it. Hold Shift for finer movement. Double-click text to
+add elements in the Section panel. Drag an element to move it, or drag an edge
+or corner handle to resize it. Hold Shift for finer movement. Double-click text to
 edit it, or double-click an image or video to pick an existing asset.
 Use the arrow keys to nudge a focused element.
 
@@ -69,15 +69,11 @@ Each publication is edited as the card that appears on the Publications page. Cl
 
 ### Image and card design controls
 
-The editor exposes structured design fields, not free-form CSS:
-
-- **Image size**: 20% to 100% of the available width.
-- **Image alignment**: left, center, or right.
-- **Image corners**: square, slightly rounded, or rounded.
-- **Card image zoom**: 100% to 180%.
-- **Card image crop focus**: center, top, or bottom.
-
-Project, teaching, and publication cards use the zoom and crop focus fields. Page and section images use size, alignment, and corners. Gallery sections can set a default for all images; each gallery item can also override it in the section fields.
+Click an introduction, section, or gallery image to show resize handles. Drag
+an edge to change one dimension or a corner to change both. Hold Shift on a
+corner to keep the current proportions. Use the inspector for alignment and
+corners. On a listing card, the handles adjust image zoom within the card's
+fixed frame.
 
 ## What stays in the normal CMS form
 

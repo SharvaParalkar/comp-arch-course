@@ -215,7 +215,7 @@
       const box = D.geometry(item, device);
       const root = object.parentElement;
       const scale = root.getBoundingClientRect().width / root.offsetWidth || 1;
-      const resize = event.target.classList.contains("design-resize");
+      const edge = event.target.dataset.resizeEdge;
       const start = { x: event.clientX, y: event.clientY };
       let patch;
       object.setPointerCapture(event.pointerId);
@@ -228,11 +228,23 @@
         const step = pointer.shiftKey ? 1 : 4;
         const snap = (value) => Math.round(value / step) * step;
         const percent = (value) => Math.round(value / root.offsetWidth * 1000) / 10;
-        if (resize) {
-          patch = {
-            width: D.clamp(box.width + percent(snap(dx / scale)), 1, 100 - box.x),
-            height: D.clamp(box.height + snap(dy / scale), 16, 2000),
-          };
+        if (edge) {
+          const horizontal = percent(dx / scale);
+          const vertical = Math.round(dy / scale);
+          let { x, y, width, height } = box;
+          if (edge.includes("w")) {
+            x = D.clamp(box.x + horizontal, 0, box.x + box.width - 1);
+            width += box.x - x;
+          }
+          if (edge.includes("e")) width = D.clamp(width + horizontal, 1, 100 - x);
+          if (edge.includes("n")) {
+            y = D.clamp(y + vertical, Math.max(0, box.y + height - 2000), Math.min(3000, box.y + height - 16));
+            height += box.y - y;
+          }
+          if (edge.includes("s")) height = D.clamp(height + vertical, 16, 2000);
+          patch = { x, y, width, height };
+          object.style.left = patch.x + "%";
+          object.style.top = patch.y + "px";
           object.style.width = patch.width + "%";
           object.style.height = patch.height + "px";
         } else {

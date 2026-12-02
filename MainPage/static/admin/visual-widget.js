@@ -121,6 +121,7 @@
       page_image_alt: pick(visual, data, "page_image_alt", ""),
       page_image_position: pick(visual, data, "page_image_position", "right"),
       page_image_width: Number(pick(visual, data, "page_image_width", 100)) || 100,
+      page_image_height: Number(pick(visual, data, "page_image_height", 0)) || 0,
       page_image_align: pick(visual, data, "page_image_align", "center"),
       page_image_radius: pick(visual, data, "page_image_radius", ""),
       show_projects_grid: !!pick(visual, data, "show_projects_grid", false),
@@ -357,59 +358,28 @@
       var self = this;
       return h(
         "div",
-        { className: "cms-visual-widget" },
-        h(
-          "div",
-          { className: "cms-visual-widget__head" },
-          h("span", { className: "cms-visual-widget__mark", "aria-hidden": true }, "◈"),
-          h(
-            "div",
-            { className: "cms-visual-widget__copy" },
-            h("strong", null, "Visual editor"),
-            h(
-              "p",
-              null,
-              "Drag, drop, and edit this entry like a design tool. Existing content and styling are preserved."
-            )
-          )
-        ),
-        h(
-          "div",
-          { className: "cms-visual-widget__summary" },
-          h("span", { className: "cms-visual-widget__count" }, sections.length + (sections.length === 1 ? " section" : " sections")),
-          h("span", { className: "cms-visual-widget__types" }, sectionSummary(sections))
-        ),
+        { className: "cms-visual-widget cms-visual-widget--launch" },
         h(
           "div",
           { className: "cms-visual-widget__actions" },
           h(
             "button",
             { type: "button", className: "cms-visual-widget__open", onClick: this.open },
-            "Open visual editor"
-          ),
-          h(
-            "span",
-            { className: "cms-visual-widget__hint" },
-            "Locked to your GitHub sign-in. Apply here, then Publish."
+            "Open editor"
           )
         ),
         this.state.applied
           ? h(
               "p",
               { className: "cms-visual-widget__ok" },
-              "Changes applied to the form. Click Publish (top right) to make them live."
+              "Changes applied"
             )
           : null,
         this.state.error ? h("p", { className: "cms-visual-widget__error" }, this.state.error) : null,
         h(
           "details",
           { className: "cms-visual-widget__advanced" },
-          h("summary", null, "Advanced: edit the page data as JSON"),
-          h(
-            "p",
-            null,
-            "Use this only if the visual editor cannot open. It edits the same page fields and sections."
-          ),
+          h("summary", null, "Edit JSON"),
           h("textarea", {
             ref: function (node) {
               self.jsonRef = node;

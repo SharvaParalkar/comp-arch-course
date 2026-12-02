@@ -12,6 +12,12 @@
   color: #1f1f1f;
 }
 
+.cms-visual-widget--launch {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
 .cms-visual-widget__head {
   display: flex;
   align-items: flex-start;

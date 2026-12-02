@@ -39,15 +39,16 @@ function numberInRange(value, min, max, fallback) {
   return Math.min(max, Math.max(min, number));
 }
 
-function frameStyleFrom(widthValue, alignValue, radiusValue) {
+function frameStyleFrom(widthValue, alignValue, radiusValue, heightValue) {
   const hasWidth = widthValue !== undefined && widthValue !== null && widthValue !== "";
   const hasAlign = alignValue !== undefined && alignValue !== null && alignValue !== "";
   const hasRadius = radiusValue !== undefined && radiusValue !== null && radiusValue !== "";
-  if (!hasWidth && !hasAlign && !hasRadius) return "";
+  if (!hasWidth && !hasAlign && !hasRadius && !(Number(heightValue) > 0)) return "";
   const width = hasWidth ? numberInRange(widthValue, 10, 100, 100) : 100;
   const align = ["left", "center", "right"].includes(alignValue) ? alignValue : "center";
   const radius = radiusValue;
   const styles = [];
+  if (Number(heightValue) > 0) styles.push(`--cal-media-height:${numberInRange(heightValue, 16, 2000, 16)}px`);
   if (width < 100) styles.push(`width:${width}%`, `max-width:${width}%`);
   if (hasAlign || width < 100) {
     if (align === "center") styles.push("justify-self:center", "margin-left:auto", "margin-right:auto");
@@ -65,13 +66,14 @@ function mediaFrameStyle(item, fallback) {
   return frameStyleFrom(
     item.image_width != null ? item.image_width : base.image_width,
     item.image_align != null ? item.image_align : base.image_align,
-    item.image_radius != null ? item.image_radius : base.image_radius
+    item.image_radius != null ? item.image_radius : base.image_radius,
+    item.image_height ?? base.image_height
   );
 }
 
 function pageImageFrameStyle(entry) {
   if (!entry) return "";
-  return frameStyleFrom(entry.page_image_width, entry.page_image_align, entry.page_image_radius);
+  return frameStyleFrom(entry.page_image_width, entry.page_image_align, entry.page_image_radius, entry.page_image_height);
 }
 
 function cardImageStyle(entry, kind) {
@@ -82,7 +84,7 @@ function cardImageStyle(entry, kind) {
   const hasScale = scaleValue !== undefined && scaleValue !== null && scaleValue !== "";
   const hasPosition = positionValue !== undefined && positionValue !== null && positionValue !== "";
   if (!hasScale && !hasPosition) return "";
-  const scale = numberInRange(scaleValue, 100, 180, 100);
+  const scale = numberInRange(scaleValue, 100, 400, 100);
   const position = String(positionValue || "center");
   const safePosition = ["center", "top", "bottom", "left", "right"].includes(position) ? position : "center";
   if (scale === 100 && safePosition === "center") return "";

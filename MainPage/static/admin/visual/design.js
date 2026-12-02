@@ -82,7 +82,8 @@
   function render(section, preview = false) {
     const elements = items(section).map((item, index) => {
       const label = item.kind[0].toUpperCase() + item.kind.slice(1);
-      const controls = preview ? `<button type="button" class="design-move" aria-label="Move ${label}">Move</button><button type="button" class="design-resize" aria-label="Resize ${label}"></button>` : "";
+      const controls = preview ? `<button type="button" class="design-move" aria-label="Move ${label}">Move</button>` +
+        handles.map((edge) => `<span class="design-resize" data-resize-edge="${edge}" aria-hidden="true"></span>`).join("") : "";
       const fallback = preview ? `<span class="design-placeholder">Choose ${label.toLowerCase()}</span>` : "";
       const style = variables(section, item) +
         `color:${color(item.color, item.kind === "button" ? "#ffffff" : "#171717")};` +
@@ -124,7 +125,8 @@
     return { type: "design", heights: { desktop: 460, mobile: 310 }, elements };
   }
 
-  const api = { fields, devices, kinds, geometry, height, items, render, clamp, convert };
+  const handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
+  const api = { fields, devices, kinds, geometry, height, items, render, clamp, convert, handles };
   if (typeof module === "object" && module.exports) module.exports = api;
   else window.CALDesign = api;
 })();

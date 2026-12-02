@@ -94,7 +94,7 @@
   </header>
   {% elif section.type == 'video' %}
   <section class="section page-media-section"><div class="container">
-    <figure class="page-media">
+    <figure class="page-media"{{ section | mediaFrameStyle | styleAttr | safe }}>
       <video loading="lazy" preload="metadata" loop playsinline muted autoplay controls>
         <source src="{{ section.video_url }}" type="video/mp4"/>
       </video>

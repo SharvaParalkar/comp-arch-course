@@ -101,7 +101,7 @@
         '<div class="image-text__body txt-large w-richtext" data-cms-page-field="page_content" data-cms-html="1">' +
         renderMarkdown(content) +
         "</div>" +
-        '<div class="image-text__media"' + styleAttr(frameStyle({ image_width: page.page_image_width, image_align: page.page_image_align, image_radius: page.page_image_radius })) + '>' +
+        '<div class="image-text__media"' + styleAttr(frameStyle({ image_width: page.page_image_width, image_align: page.page_image_align, image_radius: page.page_image_radius, image_height: page.page_image_height })) + '>' +
         imgTag({
           src: image,
           alt: alt,
@@ -149,15 +149,16 @@
     var widthValue = item.image_width != null ? item.image_width : base.image_width;
     var alignValue = item.image_align != null ? item.image_align : base.image_align;
     var radiusValue = item.image_radius != null ? item.image_radius : base.image_radius;
+    var heightValue = item.image_height != null ? item.image_height : base.image_height;
     var hasWidth = widthValue !== undefined && widthValue !== null && widthValue !== "";
     var hasAlign = alignValue !== undefined && alignValue !== null && alignValue !== "";
     var hasRadius = radiusValue !== undefined && radiusValue !== null && radiusValue !== "";
-    if (!hasWidth && !hasAlign && !hasRadius) return "";
+    if (!hasWidth && !hasAlign && !hasRadius && !(Number(heightValue) > 0)) return "";
     var width = hasWidth ? numberInRange(widthValue, 10, 100, 100) : 100;
     var align = ["left", "center", "right"].indexOf(alignValue) >= 0 ? alignValue : "center";
     var radius = radiusValue;
-    if (width >= 100 && (!hasAlign || align === "center") && !radius) return "";
     var styles = [];
+    if (Number(heightValue) > 0) styles.push("--cal-media-height:" + numberInRange(heightValue, 16, 2000, 16) + "px");
     if (width < 100) styles.push("width:" + width + "%", "max-width:" + width + "%");
     if (hasAlign || width < 100) {
       if (align === "center") styles.push("justify-self:center", "margin-left:auto", "margin-right:auto");
@@ -177,7 +178,7 @@
     var hasScale = scaleValue !== undefined && scaleValue !== null && scaleValue !== "";
     var hasPosition = positionValue !== undefined && positionValue !== null && positionValue !== "";
     if (!hasScale && !hasPosition) return "";
-    var scale = numberInRange(scaleValue, 100, 180, 100);
+    var scale = numberInRange(scaleValue, 100, 400, 100);
     var position = String(positionValue || "center");
     if (["center", "top", "bottom", "left", "right"].indexOf(position) < 0) position = "center";
     if (scale === 100 && position === "center") return "";
@@ -446,7 +447,7 @@
       return (
         '<section class="section page-media-section"' +
         sectionAttrs("video") +
-        '><div class="container"><figure class="page-media">' +
+        '><div class="container"><figure class="page-media"' + styleAttr(frameStyle(section)) + '>' +
         videoTag({
           src: section.video_url,
           className: "video-element",
