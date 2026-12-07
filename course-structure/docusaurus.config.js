@@ -116,7 +116,7 @@ const config = {
             ],
           },
         ],
-        copyright: `© ${new Date().getFullYear()} Cellular Architectures Laboratory · Dr. Mostafa Akbari · Texas A&M University`,
+        copyright: `Computational Structural Design & Analysis © ${new Date().getFullYear()} by Mostafa Akbari and Sharva Paralkar, Cellular Architectures Lab (CAL), Texas A&M University, is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, except where otherwise noted.`,
       },
       prism: {
         theme: prismThemes.oneLight,

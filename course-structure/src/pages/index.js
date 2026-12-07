@@ -56,7 +56,7 @@ function Topic({ title, tag, description, link }) {
           fontSize: '0.65rem',
           fontWeight: 600,
           letterSpacing: '0.1em',
-          color: 'var(--cal-clay, #8b7355)',
+          color: 'var(--cal-clay, #705c40)',
           marginBottom: '0.65rem',
           fontFamily: 'Space Mono, monospace',
         }}>
@@ -86,7 +86,7 @@ function Topic({ title, tag, description, link }) {
         style={{
           fontSize: '0.78rem',
           fontWeight: 500,
-          color: 'var(--cal-clay, #8b7355)',
+          color: 'var(--cal-clay, #705c40)',
           textDecoration: 'none',
           fontFamily: 'Inter, sans-serif',
           letterSpacing: '0.01em',
@@ -145,6 +145,14 @@ export default function Home() {
                 marginTop: '0.75rem',
               }}>
                 Supported by Open Educational Resources (OER) Grant, Texas A&amp;M University
+                <br />
+                Computational Structural Design &amp; Analysis © 2026 by Mostafa Akbari and Sharva Paralkar, Cellular Architectures Lab (CAL), Texas A&amp;M University, is licensed under{' '}
+                <a
+                  href="https://creativecommons.org/licenses/by/4.0/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: 'var(--cal-ink, #1a1a1a)', textDecoration: 'underline', textUnderlineOffset: '2px' }}
+                >CC BY 4.0</a>, except where otherwise noted.
               </figcaption>
             </figure>
 
@@ -152,7 +160,7 @@ export default function Home() {
             <div style={{
               width: 40,
               height: 1,
-              background: 'var(--cal-clay, #8b7355)',
+              background: 'var(--cal-clay, #705c40)',
               margin: '1.75rem auto',
             }} />
 
@@ -171,7 +179,7 @@ export default function Home() {
             <p style={{
               fontFamily: 'Inter, sans-serif',
               fontSize: '0.8rem',
-              color: 'var(--cal-ink-faint, #999990)',
+              color: 'var(--cal-ink-faint, #5c5c57)',
               marginBottom: '2.5rem',
             }}>
               Dr. Mostafa Akbari · Assistant Professor of Architecture
@@ -197,23 +205,27 @@ export default function Home() {
       </header>
 
       {/* ── Topics ─────────────────────────────────────────────────── */}
-      <main>
-        <section style={{ padding: '5rem 0', background: 'var(--cal-white, #ffffff)' }}>
+      {/* Use div/section only — Layout already provides <main> */}
+      <div>
+        <section style={{ padding: '5rem 0', background: 'var(--cal-white, #ffffff)' }} aria-labelledby="course-topics-heading">
           <div className="container">
             {/* Section header */}
             <div style={{ marginBottom: '3rem', display: 'flex', alignItems: 'baseline', gap: '1.25rem' }}>
-              <span style={{
+              <h2
+                id="course-topics-heading"
+                style={{
                 fontFamily: 'Space Mono, monospace',
                 fontSize: '0.65rem',
                 fontWeight: 600,
                 letterSpacing: '0.1em',
-                color: 'var(--cal-clay, #8b7355)',
+                color: 'var(--cal-clay, #705c40)',
                 textTransform: 'uppercase',
                 whiteSpace: 'nowrap',
+                margin: 0,
               }}>
                 Course Topics
-              </span>
-              <div style={{ flex: 1, height: '1px', background: 'var(--cal-rule, #d9d5cf)' }} />
+              </h2>
+              <div style={{ flex: 1, height: '1px', background: 'var(--cal-rule, #d9d5cf)' }} aria-hidden="true" />
             </div>
 
             {/* Even card grid — no Docusaurus row/col to avoid uneven bottom margins */}
@@ -230,7 +242,7 @@ export default function Home() {
           padding: '4rem 0',
           background: 'var(--cal-off-white, #f7f7f5)',
           borderTop: '1px solid var(--cal-rule, #d9d5cf)',
-        }}>
+        }} aria-labelledby="lab-cta-heading">
           <div className="container">
             <div style={{
               display: 'flex',
@@ -244,13 +256,15 @@ export default function Home() {
                   fontFamily: 'Space Mono, monospace',
                   fontSize: '0.65rem',
                   letterSpacing: '0.1em',
-                  color: 'var(--cal-ink-faint, #999990)',
+                  color: 'var(--cal-ink-faint, #5c5c57)',
                   textTransform: 'uppercase',
                   marginBottom: '0.4rem',
                 }}>
                   Cellular Architectures Lab
                 </div>
-                <h3 style={{
+                <h2
+                  id="lab-cta-heading"
+                  style={{
                   fontFamily: 'Libre Baskerville, Georgia, serif',
                   fontWeight: 700,
                   letterSpacing: '-0.01em',
@@ -259,7 +273,7 @@ export default function Home() {
                   color: 'var(--cal-ink, #1a1a1a)',
                 }}>
                   Texas A&amp;M University
-                </h3>
+                </h2>
                 <p style={{
                   fontFamily: 'Inter, sans-serif',
                   fontSize: '0.8375rem',
@@ -286,7 +300,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </Layout>
   );
 }

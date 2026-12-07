@@ -8,19 +8,20 @@
   --cal-rule:        #d9d5cf;
   --cal-ink:         #1a1a1a;
   --cal-ink-mid:     #555550;
-  --cal-ink-faint:   #999990;
-  --cal-clay:        #8b7355;
-  --cal-clay-light:  #b09e85;
+  /* ≥4.5:1 on white, #f2f2f2, and clay-wash for small text (WCAG 2.1 AA) */
+  --cal-ink-faint:   #5c5c57;
+  --cal-clay:        #705c40;
+  --cal-clay-light:  #8f7a5c;
   --cal-clay-wash:   #f2ede7;
 
   /* IFM overrides */
   --ifm-color-primary:           var(--cal-clay);
-  --ifm-color-primary-dark:      #7a6447;
-  --ifm-color-primary-darker:    #6e593e;
-  --ifm-color-primary-darkest:   #574530;
-  --ifm-color-primary-light:     #9d8768;
-  --ifm-color-primary-lighter:   #aa9576;
-  --ifm-color-primary-lightest:  #c0ae96;
+  --ifm-color-primary-dark:      #5f4d36;
+  --ifm-color-primary-darker:    #544430;
+  --ifm-color-primary-darkest:   #433626;
+  --ifm-color-primary-light:     #8a7352;
+  --ifm-color-primary-lighter:   #9a8462;
+  --ifm-color-primary-lightest:  #b09a78;
 
   /* Typography */
   --ifm-font-family-base:     'Inter', system-ui, sans-serif;
@@ -35,7 +36,7 @@
   --ifm-navbar-background-color:    var(--cal-white);
   --ifm-navbar-shadow:              none;
   --ifm-code-font-size:             85%;
-  --docusaurus-highlighted-code-line-bg: rgba(139, 115, 85, 0.08);
+  --docusaurus-highlighted-code-line-bg: rgba(112, 92, 64, 0.08);
 }
 
 /* ─── Base ──────────────────────────────────────────────────────── */
@@ -131,7 +132,7 @@ code, pre {
 
 .card:hover {
   border-color: var(--cal-clay);
-  box-shadow: 0 2px 16px rgba(139, 115, 85, 0.1);
+  box-shadow: 0 2px 16px rgba(112, 92, 64, 0.1);
 }
 
 /* ─── Buttons ───────────────────────────────────────────────────── */
@@ -216,6 +217,16 @@ code, pre {
   max-width: 36rem;
 }
 
+.footer__copyright a {
+  color: var(--cal-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer__copyright a:hover {
+  color: var(--cal-clay);
+}
+
 @media screen and (max-width: 996px) {
   .footer {
     padding: 2.5rem 1.25rem 2rem;
@@ -265,6 +276,7 @@ code, pre {
   margin-bottom: 1rem;
   background: var(--cal-clay-wash);
   border: 1px solid var(--cal-rule);
+  overflow: hidden;
 }
 
 .lecture-meta__video iframe {
@@ -273,6 +285,102 @@ code, pre {
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+.lecture-meta__video--facade {
+  background: #1a1a1a;
+}
+
+.lecture-meta__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lecture-meta__video--facade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 26, 26, 0.35);
+  pointer-events: none;
+}
+
+.lecture-meta__play {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+
+.lecture-meta__play:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -6px;
+}
+
+.lecture-meta__play-icon {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: rgba(26, 26, 26, 0.72);
+  border: 2px solid #fff;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.lecture-meta__play-icon::before {
+  content: '';
+  display: block;
+  margin-left: 0.2rem;
+  border-style: solid;
+  border-width: 0.55rem 0 0.55rem 0.9rem;
+  border-color: transparent transparent transparent #fff;
+}
+
+.lecture-meta__play:hover .lecture-meta__play-icon,
+.lecture-meta__play:focus-visible .lecture-meta__play-icon {
+  background: var(--cal-clay);
+  transform: scale(1.05);
+}
+
+.lecture-meta__play-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.lecture-meta__watch-link {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 2;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.lecture-meta__watch-link:hover,
+.lecture-meta__watch-link:focus-visible {
+  color: #fff;
 }
 
 .lecture-meta__slides {
@@ -386,11 +494,44 @@ code, pre {
   border-color: transparent;
 }
 
-.pagination-nav__link:focus,
-.pagination-nav__link:focus-visible,
-.pagination-nav__link:active {
-  outline: none;
-  box-shadow: none;
+.pagination-nav__link:focus-visible {
+  outline: 2px solid var(--cal-ink);
+  outline-offset: 2px;
+}
+
+/* ─── Skip link / keyboard focus ────────────────────────────────── */
+.cal-skip-to-content {
+  position: fixed;
+  top: 1rem;
+  left: 100%;
+  z-index: calc(var(--ifm-z-index-fixed) + 1);
+  padding: 0.5rem 1rem;
+  color: var(--cal-ink);
+  background: var(--cal-white);
+  border: 1px solid var(--cal-rule);
+  text-decoration: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.875rem;
+}
+
+.cal-skip-to-content:focus,
+.cal-skip-to-content:focus-visible {
+  left: 1rem;
+  outline: 2px solid var(--cal-ink);
+  outline-offset: 2px;
+}
+
+main:focus,
+main:focus-visible,
+#__docusaurus_skipToContent_fallback:focus,
+#__docusaurus_skipToContent_fallback:focus-visible {
+  outline: 2px solid var(--cal-ink);
+  outline-offset: 4px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cal-ink);
+  outline-offset: 2px;
 }
 
 /* ─── Search ────────────────────────────────────────────────────── */

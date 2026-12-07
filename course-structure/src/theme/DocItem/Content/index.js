@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useCallback, useState} from 'react';
 import Link from '@docusaurus/Link';
 import Content from '@theme-original/DocItem/Content';
 import {
@@ -114,6 +114,60 @@ function RelatedNotes({relatedDocs}) {
   );
 }
 
+function YouTubeFacade({embedId, topic}) {
+  const [active, setActive] = useState(false);
+  const title = topic
+    ? `Lecture video: ${topic.replace(/-/g, ' ')}`
+    : 'Lecture video';
+  const poster = `https://i.ytimg.com/vi/${embedId}/hqdefault.jpg`;
+  const watchUrl = `https://www.youtube.com/watch?v=${embedId}`;
+
+  const activate = useCallback(() => setActive(true), []);
+
+  if (active) {
+    return (
+      <div className="lecture-meta__video">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${embedId}?autoplay=1&rel=0`}
+          title={title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="lecture-meta__video lecture-meta__video--facade">
+      <img
+        className="lecture-meta__poster"
+        src={poster}
+        alt=""
+        decoding="async"
+        loading="lazy"
+      />
+      <button
+        type="button"
+        className="lecture-meta__play"
+        onClick={activate}
+        aria-label={`Play lecture video: ${title}`}
+      >
+        <span className="lecture-meta__play-icon" aria-hidden="true" />
+        <span className="lecture-meta__play-label">Play lecture video</span>
+      </button>
+      <a
+        className="lecture-meta__watch-link"
+        href={watchUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Open on YouTube
+      </a>
+    </div>
+  );
+}
+
 function LectureMeta({frontMatter}) {
   const {youtube_id, date, slides_url, week, topic, downloads, related_docs} = frontMatter;
   const embedId = youtubeEmbedId(youtube_id);
@@ -135,16 +189,7 @@ function LectureMeta({frontMatter}) {
           )}
         </div>
       )}
-      {embedId && (
-        <div className="lecture-meta__video">
-          <iframe
-            src={`https://www.youtube.com/embed/${embedId}`}
-            title="Lecture video"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
-        </div>
-      )}
+      {embedId && <YouTubeFacade embedId={embedId} topic={topic} />}
       {slides_url && (
         <p className="lecture-meta__slides">
           <a href={slides_url} target="_blank" rel="noopener noreferrer">
